@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astra AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #212121;
+      color: #eaeaea;
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    header {
+      background-color: #2a2a2a;
+      display: flex;
+      align-items: center;
+      padding: 15px 25px;
+      border-bottom: 1px solid #333;
+    }
+
+    header img {
+      width: 40px;
+      height: 40px;
+      margin-right: 12px;
+      border-radius: 6px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      padding: 12px 16px;
+      border-radius: 10px;
+      max-width: 70%;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .user {
+      background-color: #0056b3;
+      align-self: flex-end;
+    }
+
+    .bot {
+      background-color: #3a3a3a;
+      align-self: flex-start;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #333;
+      background-color: #2a2a2a;
+      padding: 10px 15px;
+    }
+
+    #user-input {
+      flex: 1;
+      background-color: #1e1e1e;
+      color: #eaeaea;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #send-btn {
+      background-color: #0056b3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      margin-left: 10px;
+      padding: 0 20px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #send-btn:hover {
+      background-color: #0056b3;
+    }
+
+    footer {
+      text-align: center;
+      background-color: #2a2a2a;
+      color: #777;
+      padding: 8px;
+      font-size: 13px;
+      border-top: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="Astra Logo">
+    <h1>Astra AI</h1>
+  </header>
+
+  <div class="chat-container" id="chat-box">
+    <div class="message bot">👋 Hey there! I’m Astra, your AI assistant made by Varddaan Gupta</div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="Type your message..." />
+    <button id="send-btn">ᯓ➤</button>
+  </div>
+
+  <footer>© 20XX Astra AI by Varddaan Gupta</footer>
+
+  <script>
+    // ===== Configuration =====
+    const API_KEY = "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";  // Replace this
+    const MODEL = "deepseek/deepseek-chat";        // Adjust if needed
+
+    const chatBox = document.getElementById("chat-box");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+
+    // ===== Utility =====
+    function addMessage(role, text) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", role);
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // ===== Chat Function =====
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      addMessage("user", text);
+      userInput.value = "";
+      addMessage("bot", "Thinking...");
+
+      try {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [{ role: "user", content: text }],
+          }),
+        });
+
+        const data = await res.json();
+        const reply = data.choices?.[0]?.message?.content || "⚠️ No response.";
+        removeThinking();
+        addMessage("bot", reply);
+      } catch (err) {
+        removeThinking();
+        addMessage("bot", "❌ Error: " + err.message);
+      }
+    }
+
+    function removeThinking() {
+      const msgs = [...chatBox.children];
+      const thinking = msgs.find(m => m.textContent === "Thinking...");
+      if (thinking) thinking.remove();
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
